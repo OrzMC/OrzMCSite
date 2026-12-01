@@ -1,0 +1,16 @@
+{{- /* 广告位总开关：全部渲染逻辑的唯一入口（head 脚本、slot、ads.txt 都看它）。
+       返回 true 的条件：
+         1) params.toml 的 [ads].enabled = true 且 adsense_client 非空；
+         2) 页面类型允许（page / home / section）—— **taxonomy / term 薄页不放广告**；
+         3) 页面没有显式写 `no_ads: true`（frontmatter 逃生阀）。
+       默认 enabled = false：未启用时全站不输出任何广告相关字节。见 docs/ads.md。 */ -}}
+{{- $on := false -}}
+{{- $page := . -}}
+{{- with site.Params.ads -}}
+  {{- if and .enabled .adsense_client -}}
+    {{- if and (collections.In (collections.Slice "page" "home" "section") $page.Kind) (not $page.Params.no_ads) -}}
+      {{- $on = true -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $on -}}

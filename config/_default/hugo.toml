@@ -14,7 +14,8 @@ enableGitInfo = true
 
 [outputs]
 # LLMS：生成 /llms.txt（面向 AI 搜索引擎的站点摘要，见 layouts/index.llms.txt）
-home = ["HTML", "RSS", "LLMS"]
+# ADSTXT：生成 /ads.txt（AdSense 授权卖方记录，由 params.toml 的 [ads] 派生）
+home = ["HTML", "RSS", "LLMS", "ADSTXT"]
 # 归档页 /posts/ 生成 HTML：利于爬虫发现与面包屑结构化数据（主页仍列出全部文章）
 section = ["HTML", "RSS"]
 
@@ -48,6 +49,14 @@ tabWidth = 4
 [outputFormats.LLMS]
 mediaType = "text/plain"
 baseName = "llms"
+isPlainText = true
+notAlternative = true
+
+# /ads.txt：未配置 params.toml 的 [ads].adsense_client 时 Hugo 不生成该文件（/ads.txt → 404，
+# 等于未授权任何卖方，是合法状态）；填了 client 才会输出授权记录。
+[outputFormats.ADSTXT]
+mediaType = "text/plain"
+baseName = "ads"
 isPlainText = true
 notAlternative = true
 

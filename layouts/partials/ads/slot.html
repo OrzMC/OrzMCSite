@@ -1,0 +1,31 @@
+{{- /* 单个广告位（AdSense 展示广告单元）。
+       用法：{{ partials.Include "ads/slot.html" (dict "ctx" . "name" "article") }}
+         name = "article"（文章正文下方，用 [ads].slot_article）
+              | "list"   （首页/归档页列表下方，用 [ads].slot_list）
+       红线（见 docs/ads.md）：
+         - 不要放进 server-status 卡片/Tab 内（site-scripts.js 会整块重渲染，且 @container 布局会被破坏）；
+         - 不要放进 /sponsor/（与赞助 CTA 抢注意力）、隐私政策与许可页（AdSense 政策不鼓励）；
+         - 固定 min-height 占位，避免广告加载造成 CLS。 */ -}}
+{{- $name := .name | compare.Default "default" -}}
+{{- $ctx := .ctx -}}
+{{- if partials.Include "ads/enabled.html" $ctx -}}
+  {{- $ads := site.Params.ads -}}
+  {{- $label := $ads.label | compare.Default "广告" -}}
+  {{- $minHeight := $ads.min_height | compare.Default "17.5rem" -}}
+  {{- $slotID := $ads.slot_article -}}
+  {{- if eq $name "list" }}{{ $slotID = $ads.slot_list }}{{ end -}}
+  {{- with $slotID -}}
+<aside class="ad-slot" aria-label="{{ $label }}" data-ad-position="{{ $name }}">
+  <span class="ad-slot__label">{{ $label }}</span>
+  <div class="ad-slot__frame" style="min-height: {{ $minHeight }}">
+    <ins class="adsbygoogle ad-slot__ins"
+         style="display:block"
+         data-ad-client="{{ $ads.adsense_client }}"
+         data-ad-slot="{{ . }}"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+  </div>
+  <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+</aside>
+  {{- end -}}
+{{- end -}}

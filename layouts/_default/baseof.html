@@ -25,8 +25,15 @@
     {{ hugo.Generator }}
     {{ $production := hugo.IsProduction }}
     {{ $public := not .Params.private }}
-    {{ if and $production $public }}
+    {{- /* 标签/分类页（kind = taxonomy / term）是自动生成的薄内容列表页：标题与描述都是
+           模板文案，没有独立检索价值，会稀释站点质量信号（对搜索与 AdSense 审核都不利）。
+           策略：noindex, follow —— 不进索引但保留链接权重传递；同时 layouts/sitemap.xml
+           把它们从 sitemap 剔除，避免「收录了 noindex 页」的矛盾信号。 */ -}}
+    {{ $taxonomy := collections.In (collections.Slice "taxonomy" "term") .Kind }}
+    {{ if and $production $public (not $taxonomy) }}
       <meta name="robots" content="index, follow">
+    {{ else if and $production $public }}
+      <meta name="robots" content="noindex, follow">
     {{ else }}
       <meta name="robots" content="noindex, nofollow">
     {{ end }}

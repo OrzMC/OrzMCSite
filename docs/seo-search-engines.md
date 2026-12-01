@@ -1,6 +1,13 @@
 # 搜索引擎 / AI 搜索提交与观察
 
-> 状态：生效中 · 最后更新：2026-11-09
+> 状态：生效中 · 最后更新：2026-11-26
+
+## 当前状态（2026-11-26 实测）
+
+- 线上 sitemap 21 条 URL（13 篇文章 + 8 个独立页 + 首页/归档），`scripts/seo_audit.py` 全量：**0 错误 0 警告**。
+- **待维护者操作**：GSC / Bing 站长验证码仍未填（`params.toml` 的 `google_site_verification` /
+  `bing_site_verification` 为空）→ 还没有提交 sitemap、看不到查询与国家分布数据。
+  填完推送后用 `python3 scripts/seo_audit.py` 复查（未验证时它会报 warn）。
 
 ## 已自动化（无需账号）
 
@@ -41,10 +48,19 @@
 - 本站无服务端访问日志，统计只有不蒜子的聚合 PV/UV，**无法按 referrer 归因 AI 流量**。
   若需要精确归因，需引入隐私友好的分析服务并同步更新隐私政策。
 
+## 薄内容治理（2026-11-26）
+
+- 标签 / 分类页（`kind = taxonomy` / `term`，共 38 条）是自动生成的列表页，标题与描述都是模板文案，
+  没有独立检索价值：`layouts/_default/baseof.html` 对它们输出 `<meta name="robots" content="noindex, follow">`
+  （保留内链权重传递），`layouts/sitemap.xml` 同时把它们从 sitemap 剔除，避免「sitemap 收了 noindex 页」的矛盾信号。
+- 因此 sitemap 从 59 条降到 21 条。新增页面/文章不受影响（它们仍是 index, follow）。
+- 需要恢复某类页面的收录时：改 `baseof.html` 的 `$taxonomy` 判定 + `layouts/sitemap.xml` 的过滤条件，两处必须同时改。
+
 ## 注意
 
 - `llms.txt` 只是给 AI 爬虫的摘要声明，是否收录/引用由各家决定，不保证生效。
 - 更新验证码或 SEO 参数后必须重新发布（push `main`）。
+- 引入广告（AdSense）后须同步更新隐私政策口径，见 [`ads.md`](ads.md)。
 
 ## 日常更新护栏（减少遗忘）
 

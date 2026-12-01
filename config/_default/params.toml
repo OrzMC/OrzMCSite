@@ -10,6 +10,10 @@ default_og_image = "/images/og-default.png"
 site_logo = ""
 description = "Minecraft 服务器与玩法指南、更新记录与社区动态"
 # 搜索引擎站长验证（GSC / Bing Webmaster 选「HTML 标记」验证后，把 content 值填在下面并重新发布）
+# - GSC：Search Console → 添加资源 → 「网址前缀」→ HTML 标记，复制 content 值
+# - Bing：Webmaster Tools → 添加站点（可直接从 GSC 导入）→ HTML meta（msvalidate.01）
+# 填完必须 push main 重新发布，验证才拿得到 meta；上线后用 `python3 scripts/seo_audit.py`
+# 检查是否已输出（缺了会报 warn）。若选用 DNS TXT 验证，则这两项留空即可。
 google_site_verification = ""
 bing_site_verification = ""
 author = "Joker"
@@ -33,7 +37,7 @@ mainSections = ["posts"]
 show_recent_posts = true
 # 代码块显示「Copy」一键复制按钮（主题 render-codeblock 钩子，需 JS；见 site-scripts.html）
 copy_code = true
-custom_css = ["custom.css", "server-status.css"]
+custom_css = ["custom.css", "server-status.css", "ads.css"]
 
 [ananke.social]
 
@@ -248,3 +252,23 @@ url = "https://curl.qcloud.com/yc9gf7MY"
 name = "阿里云"
 description = "轻量应用服务器 / ECS · 稳定可靠"
 url = "https://www.aliyun.com/product/ecs?userCode=uqebe1h3"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 广告位（Google AdSense）—— 默认关闭，未启用时全站不输出任何广告相关字节
+#
+# 开关与接入步骤见 docs/ads.md；渲染入口是 layouts/partials/ads/（enabled/head/slot）。
+# 上线前必须先改父仓库 docs/compliance/privacy.md 的「广告」章节 + /llms.txt 的
+# 「非商业」措辞，再跑 scripts/sync_compliance.py —— 隐私政策是单一事实源，
+# 禁止手工编辑 site/content/privacy.md（会被同步器覆盖）。
+# ─────────────────────────────────────────────────────────────────────────────
+[ads]
+enabled = false
+# AdSense 发布商 ID（形如 ca-pub-XXXXXXXXXXXXXXXX）；空 = 不加载脚本，也不生成 /ads.txt
+adsense_client = ""
+# 广告单元 ID（AdSense 后台「广告 → 按广告单元 → 展示广告」创建后获得，纯数字串）
+slot_article = ""   # 文章正文下方
+slot_list = ""      # 首页 / 归档页文章列表下方
+# 广告位右上角的标识文案（AdSense 政策要求广告与正文可区分）
+label = "广告"
+# 固定占位高度：广告未填充或慢加载时不留白跳动（CLS）
+min_height = "17.5rem"

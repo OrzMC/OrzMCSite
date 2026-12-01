@@ -15,6 +15,8 @@
         </div>
       {{ end }}
     </aside>
+    {{/* 广告位（归档页列表下方）：仅在 [ads].enabled 时渲染，见 docs/ads.md */}}
+    {{ partials.Include "ads/slot.html" (dict "ctx" . "name" "list") }}
     {{ partials.Include "pagination.html" . }}
   </article>
 {{ end }}
