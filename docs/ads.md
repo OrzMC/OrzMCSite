@@ -104,14 +104,23 @@ GitHub Pages 条款不允许把 Pages 当作「主要面向商业交易/商业�
 
 ---
 
-## 6. 回滚
+## 6. 发布后自检里的广告位断言
+
+`scripts/post_deploy_check.py`（`site_deploy.yml` 已接）会断言开关与产物一致：
+
+- `[ads].enabled=false` → 首页与文章页**零** `adsbygoogle`，且 `/ads.txt` 为 404；
+- `enabled=true` → 首页必须有 AdSense 加载器，`/ads.txt` 必须是 `google.com, pub-…` 记录。
+
+所以「改了 params 忘了发布」或「发布的产物里混进了旧配置」都会在 CI 当场报出来。
+
+## 7. 回滚
 
 `[ads].enabled = false` 一行 + push 即完全回滚（脚本、广告位、`/ads.txt` 内容同时消失）。
 紧急情况下也可在 AdSense 后台暂停投放，前端不必改动。
 
 ---
 
-## 7. 验收清单
+## 8. 验收清单
 
 - [ ] `python3 scripts/check_content.py` 通过
 - [ ] `hugo -e production --minify --gc` 无警告

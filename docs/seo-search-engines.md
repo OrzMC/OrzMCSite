@@ -25,6 +25,11 @@
   `https://api.indexnow.org/indexnow`（Bing / Yandex / Seznam / Naver 共享），失败不影响发布。
   验证文件是 `static/<key>.txt`（文件名即 key），不要删除或改名。
 - **结构化数据**：WebSite / Organization / WebPage / SoftwareApplication / Article / BreadcrumbList。
+- **发布后自检（CI 阻断）**：`scripts/post_deploy_check.py` 在 `site_deploy.yml` 的 `./deploy` 之后跑，
+  直接验线上产物：sitemap 200 + 合法 XML + 条目 ≥1 + 全站内 + 不含标签/分类薄页、robots 声明 sitemap、
+  llms.txt 结构、首页 title/description/canonical、广告位开关一致性、标签页 noindex。
+  背景：2026-12-01 GSC 判 `/sitemap.xml`「无法读取」，回查是抓取撞上部署窗口（同一次换了 sitemap 模板），
+  之后才在 workflow 里补上这道自检——以后这类问题会当场 red，而不是等搜索引擎隔天报错。
 - **站长验证 meta**：`params.toml` 预留 `google_site_verification` / `bing_site_verification`，
   填入后自动输出 `google-site-verification` / `msvalidate.01`。
 

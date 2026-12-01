@@ -17,7 +17,9 @@ hugo -e production --minify --gc   # 等价生产构建到 public/（deploy 内�
 
 没有传统测试与 lint。`scripts/check_content.py` 校验文章结构与 GEO/SEO 护栏（CI 已跑）；
 `scripts/emoji_assets.py check` 校验「内容里的 emoji 是否都有本地资产」（CI 已跑，缺了跑 `sync`；切图形源用 `sync --source apple|twemoji`）；
-`scripts/seo_audit.py` 审计线上 sitemap 全部 URL（发布后/定期手动跑）。
+`scripts/seo_audit.py` 审计线上 sitemap 全部 URL（发布后/定期手动跑）；
+`scripts/post_deploy_check.py` 是**发布后自检**（`site_deploy.yml` 已接，CI 阻断）——直接把线上产物验一遍，
+不健康就让 run red。
 `./rsync_publish` 是发布到本地/远程 Nginx 的备用路径，一般不用于线上。
 
 ## 架构与关键约定
@@ -62,7 +64,8 @@ hugo -e production --minify --gc   # 等价生产构建到 public/（deploy 内�
   - favicon 必须保持原 `static/images/favicon.png`，不要用自绘 SVG 替代；
   - 分享图 `static/images/og-default.png` 是 hero 图 1200×630 中心裁剪版（`ffmpeg -vf "scale=1200:630:force_original_aspect_ratio=increase,crop=1200:630"`），不加载 hero 全分辨率原图；首页/赞助页 frontmatter 的 `images` 指向它（og 优先 `images[0]`）。
 - **Hugo 函数风格**：项目用新命名空间函数（`compare.Default`、`collections.Slice/Append`、`partials.Include`、`fmt.Printf`、`safe.HTMLAttr`），新代码保持一致，不用旧风格。注意：本 Hugo 版本 `strings.TrimPrefix`/`strings.TrimSuffix` 参数序是 **（prefix/suffix, s）**——去前导斜杠写 `strings.TrimPrefix "/" $s`，写反会得到空/根路径（如 `resources.Get` 命中 assets 根目录）。
-- **部署**：push main → GitHub Actions `site_deploy.yml` → `./deploy` 构建并发布 gh-pages。GitHub Pages CDN 有 `max-age=600` 缓存，部署后需等 CDN 刷新或用 raw.githubusercontent.com 的 gh-pages 分支确认产物。
+- **部署**：push main → GitHub Actions `site_deploy.yml` → `./deploy` 构建并发布 gh-pages → **`scripts/post_deploy_check.py` 发布后自检**（CI 阻断）。GitHub Pages CDN 有 `max-age=600` 缓存，部署后需等 CDN 刷新或用 raw.githubusercontent.com 的 gh-pages 分支确认产物。
+  **为什么要自检**：部署窗口正是 GSC/BWT 最容易抓到坏内容的时候（2026-12-01 GSC 判 `/sitemap.xml`「无法读取」，就是抓取撞上了我们换 sitemap 模板的那次部署，错误状态挂了一整天）。自检项：`/sitemap.xml` 200 + 合法 XML + 条目 ≥1 + 全站内 + 不含标签/分类薄页、`robots.txt` 声明 sitemap、`llms.txt` 结构、首页 title/description/canonical、**广告位开关一致性**（`[ads].enabled=false` 时首页/文章页零 `adsbygoogle` 且 `/ads.txt` 404；启用时必须有加载器与合法 ads.txt）、标签页 `noindex`。脚本内部按 `--wait` 重试（默认 240s）以等 CDN 生效。
 
 ## 工具坑
 
@@ -85,7 +88,8 @@ hugo -e production --minify --gc   # 等价生产构建到 public/（deploy 内�
   `layouts/partials/schema.html` 的 `SoftwareApplication` 分支登记（client/plugin 为示例）。
 - 改 URL：优先不改；必须改用 `aliases` 生成跳转页，并更新内链。
 - 新增第三方脚本/分析：改父仓库 `docs/compliance/privacy.md` → `python3 scripts/sync_compliance.py` → 发布。
-- 发布后/每周：`python3 scripts/seo_audit.py` 审计线上全量；GSC/Bing 与 AI 引用观察见
+- 发布后/每周：`python3 scripts/seo_audit.py` 审计线上全量；发布后自检 `python3 scripts/post_deploy_check.py`
+  （CI 已接，本地可用 `--base-url http://127.0.0.1:1313` 指向 `./preview`）；GSC/Bing 与 AI 引用观察见
   [`docs/seo-search-engines.md`](docs/seo-search-engines.md)。
 
 ## 内容结构
