@@ -6,3 +6,7 @@ public
 # 兜底：编辑器交换文件 / IDE 目录
 *.swp
 .idea/
+
+# Python 缓存（CI 与本机都会生成，不入库）
+__pycache__/
+*.py[cod]
