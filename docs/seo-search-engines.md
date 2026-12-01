@@ -2,12 +2,19 @@
 
 > 状态：生效中 · 最后更新：2026-11-26
 
-## 当前状态（2026-11-26 实测）
+## 当前状态（2026-12-01 实测）
 
 - 线上 sitemap 21 条 URL（13 篇文章 + 8 个独立页 + 首页/归档），`scripts/seo_audit.py` 全量：**0 错误 0 警告**。
-- **待维护者操作**：GSC / Bing 站长验证码仍未填（`params.toml` 的 `google_site_verification` /
-  `bing_site_verification` 为空）→ 还没有提交 sitemap、看不到查询与国家分布数据。
-  填完推送后用 `python3 scripts/seo_audit.py` 复查（未验证时它会报 warn）。
+- **站长验证已做，走的是「网域 + DNS TXT」**：GSC 与 BWT 都以网域 `jokerhub.cn` 添加，
+  DNS 里已有两条 `google-site-verification=` TXT（覆盖全部子域，含 `orzmc.jokerhub.cn`）。
+  → `params.toml` 的 `google_site_verification` / `bing_site_verification` **保持空值是预期**，
+  不要为了“填上”去改用「网址前缀 + HTML 标记」（那样会多一个必须长期保留的 meta）。
+- `seo_audit.py` 已能自动识别：页面无 meta 时会用 DoH（`dns.google` / `cloudflare-dns.com`）
+  查 `主机 + 父域` 的 TXT；查到 `google-site-verification=` 就输出 `[info]` 而不是 warn。
+  BWT 若用「网域 + 从 GSC 导入」验证，站点侧无法探测，脚本只给 info。
+- **待维护者操作**：在 GSC（网域 `jokerhub.cn` 资源）与 BWT 里**提交 sitemap**：
+  `https://orzmc.jokerhub.cn/sitemap.xml`（网域资源自动包含所有子域，但每个子域的 sitemap
+  要分别提交）；提交后一周内看「网页收录」与「国家/地区」分布。
 
 ## 已自动化（无需账号）
 

@@ -9,11 +9,14 @@ brand_mark = "🇨🇳"
 default_og_image = "/images/og-default.png"
 site_logo = ""
 description = "Minecraft 服务器与玩法指南、更新记录与社区动态"
-# 搜索引擎站长验证（GSC / Bing Webmaster 选「HTML 标记」验证后，把 content 值填在下面并重新发布）
-# - GSC：Search Console → 添加资源 → 「网址前缀」→ HTML 标记，复制 content 值
-# - Bing：Webmaster Tools → 添加站点（可直接从 GSC 导入）→ HTML meta（msvalidate.01）
-# 填完必须 push main 重新发布，验证才拿得到 meta；上线后用 `python3 scripts/seo_audit.py`
-# 检查是否已输出（缺了会报 warn）。若选用 DNS TXT 验证，则这两项留空即可。
+# 搜索引擎站长验证（**当前用的是「网域 + DNS TXT」，下面两行保持空值是预期**）
+# - 已做（2026-12）：GSC 与 BWT 均以网域 jokerhub.cn 添加，DNS 已有 google-site-verification= TXT，
+#   覆盖全部子域（含 orzmc.jokerhub.cn），所以不需要在页面里塞 meta。
+#   `scripts/seo_audit.py` 会自动用 DoH 查到 DNS TXT 并输出 [info]，不会报 warn。
+# - 仅当改用「网址前缀 + HTML 标记」验证时才需要填：
+#   GSC → 添加「网址前缀」资源 → 验证方式 HTML 标记 → 复制 meta 的 content 值；
+#   Bing → 添加站点 → 验证方式 HTML meta → 复制 msvalidate.01 的 content 值。
+#   填完必须 push main 重新发布，验证才能通过；且这两行**不能事后删除**（删就掉验证）。
 google_site_verification = ""
 bing_site_verification = ""
 author = "Joker"
