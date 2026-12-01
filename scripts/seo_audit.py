@@ -9,6 +9,7 @@
   - title / description / H1 存在；description 长度 20–160
   - 全站 title / description 不重复
   - llms.txt / robots.txt 可访问，robots 声明 sitemap
+  - 站长验证（GSC / Bing）：页面 meta 没有时再用 DoH 查 DNS TXT（网域资源验证）
 
 用法：
   python3 scripts/seo_audit.py                    # 审计线上 https://orzmc.jokerhub.cn
@@ -20,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import json
 import re
 import sys
 import time
@@ -68,6 +70,33 @@ def audit_page(url: str, ts: str, max_desc: int) -> dict:
     }
 
 
+def doh_txt(name: str) -> list[str]:
+    """DoH（DNS over HTTPS）查 TXT 记录，用于判断站长验证是不是走的 DNS（网域资源）。
+
+    纯标准库、不需要装 dnsutils：`dns.google` 优先，`cloudflare-dns.com` 兜底；
+    两者都不可达时返回空列表（调用方应把“查不到”当作“未知”而不是“没验证”）。
+    """
+    for endpoint in (
+        "https://dns.google/resolve?name={}&type=TXT",
+        "https://cloudflare-dns.com/dns-query?name={}&type=TXT",
+    ):
+        try:
+            req = urllib.request.Request(
+                endpoint.format(name),
+                headers={"User-Agent": UA, "accept": "application/dns-json"},
+            )
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                data = json.loads(resp.read().decode("utf-8", "replace"))
+        except Exception:  # noqa: BLE001 - DoH 不可用不影响审计
+            continue
+        return [
+            str(a.get("data", "")).strip('"')
+            for a in (data.get("Answer") or [])
+            if a.get("type") == 16
+        ]
+    return []
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="OrzMC 官网 GEO/SEO 审计")
     ap.add_argument("--base-url", default="https://orzmc.jokerhub.cn")
@@ -79,6 +108,7 @@ def main() -> int:
     ts = str(int(time.time()))
     errors: list[str] = []
     warnings: list[str] = []
+    infos: list[str] = []
 
     # 1) sitemap / llms / robots
     try:
@@ -104,22 +134,43 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001
         errors.append(f"robots.txt 不可访问：{exc}")
 
-    # 1.1) 站长验证（HTML 标记）：没填 params.toml 时给警告
-    # 只提示不报错——部分维护者选 DNS TXT 验证，此时页面本来就不该有 meta。
+    # 1.1) 站长验证：先看页面 meta（HTML 标记 / 网址前缀资源），再看 DNS TXT（网域资源）。
+    # 维护者当前用的是「网域 jokerhub.cn + DNS TXT」，所以 params.toml 两个 meta 值留空是预期。
     try:
         _, _, home = fetch(f"{base}/?seo_audit={ts}")
-        if "google-site-verification" not in home:
-            warnings.append(
-                "未检测到 google-site-verification（GSC 未用 HTML 标记验证；"
-                "若要启用，填 params.toml 的 google_site_verification 后重新发布）"
-            )
-        if "msvalidate.01" not in home:
-            warnings.append(
-                "未检测到 msvalidate.01（Bing Webmaster 未用 HTML 标记验证；"
-                "若要启用，填 params.toml 的 bing_site_verification 后重新发布）"
-            )
     except Exception as exc:  # noqa: BLE001
+        home = ""
         warnings.append(f"首页抓取失败，跳过站长验证检查：{exc}")
+
+    host = urllib.parse.urlsplit(base).hostname or ""
+    labels = host.split(".")
+    # 查主机本身与其各级父域（orzmc.jokerhub.cn → jokerhub.cn），最多两跳，不查到 TLD
+    txts: list[str] = []
+    for i in range(0, max(0, len(labels) - 1)):
+        txts += doh_txt(".".join(labels[i:]))
+
+    if "google-site-verification" in home:
+        pass
+    elif any("google-site-verification=" in t for t in txts):
+        infos.append(
+            "GSC 验证：页面无 meta，但 DNS TXT 有 google-site-verification（网域资源）——"
+            "params.toml 的 google_site_verification 留空是预期，不是漏配"
+        )
+    else:
+        warnings.append(
+            "未检测到 GSC 验证（页面无 google-site-verification、DNS 无 TXT）："
+            "去 Search Console 添加资源并按提示验证"
+        )
+
+    if "msvalidate.01" in home:
+        pass
+    elif any("msvalidate" in t.lower() or "bing" in t.lower() for t in txts):
+        infos.append("Bing 验证：已通过 DNS 记录完成（页面无 meta 属正常）")
+    else:
+        infos.append(
+            "Bing 验证：页面无 msvalidate.01、DNS 也无 bing 记录；"
+            "若在 BWT 用「网域 + 从 GSC 导入」完成验证，这是预期（站点侧无法探测）"
+        )
 
     # 2) 页面
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as ex:
@@ -155,6 +206,8 @@ def main() -> int:
         if n > 1:
             warnings.append(f"重复 description（{n} 次）：{desc[:60]}…")
 
+    for i in infos:
+        print(f"[info] {i}", file=sys.stderr)
     for w in warnings:
         print(f"[warn] {w}", file=sys.stderr)
     for e in errors:
