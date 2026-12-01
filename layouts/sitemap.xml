@@ -1,0 +1,25 @@
+{{- /* 覆盖 Hugo 内置 sitemap：**排除标签/分类页**（kind = taxonomy / term）。
+       理由：taxonomy 页是自动生成的薄内容列表页（标题/描述都是模板文案，38/59 条），
+       与正文页共享信号却几乎没有独立价值；它们已同时被 baseof 标为
+       `noindex, follow`（保留内链权重传递），若仍留在 sitemap 里就会出现
+       「sitemap 收录了 noindex 页」的矛盾信号（GSC 会报"已提交但标记为 noindex"）。
+       模板结构其余部分与 Hugo 内置保持一致，升级 Hugo 时对比官方 _default/sitemap.xml。 */ -}}
+{{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safe.HTML }}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  {{- range .Data.Pages }}
+  {{- if not (collections.In (collections.Slice "taxonomy" "term") .Kind) }}
+  <url>
+    <loc>{{ .Permalink }}</loc>
+    {{- if not .Lastmod.IsZero }}
+    <lastmod>{{ .Lastmod.Format "2006-01-02T15:04:05-07:00" | safe.HTML }}</lastmod>
+    {{- end }}
+    {{- with .Sitemap.ChangeFreq }}
+    <changefreq>{{ . }}</changefreq>
+    {{- end }}
+    {{- if ge .Sitemap.Priority 0.0 }}
+    <priority>{{ .Sitemap.Priority }}</priority>
+    {{- end }}
+  </url>
+  {{- end }}
+  {{- end }}
+</urlset>

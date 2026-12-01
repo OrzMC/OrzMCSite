@@ -31,6 +31,9 @@
         {{ end }}{{ end }}
       </header>
       {{ partial "func/emoji" .Content }}
+      {{/* 广告位（文章正文下方）：仅在 [ads].enabled 时渲染，且只出现在 posts 目录的文章页；
+           /sponsor/、/client/ 等产品页不放（隐私/许可/赞助页同样不放）。见 docs/ads.md。 */}}
+      {{- if compare.Eq .Section "posts" }}{{ partials.Include "ads/slot.html" (dict "ctx" . "name" "article") }}{{ end }}
     </section>
   </div>
   {{ if compare.Eq .Section "posts" }}

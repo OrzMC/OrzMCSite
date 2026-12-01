@@ -1,0 +1,13 @@
+{{- /* /ads.txt —— 由 config/_default/params.toml 的 [ads] 派生（单一事实源）。
+       未配置 `adsense_client` 时 Hugo 不会生成该文件（空输出不写盘，`/ads.txt` 为 404）——
+       这是合法的：没有 ads.txt 等于未授权任何卖方。
+       拿到 pub id 后不需要提交任何静态文件，改 params 一处即可。
+       记录格式见 https://support.google.com/adsense/answer/12171612：
+         google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+       注意：client id 形如 ca-pub-XXXXXXXXXXXXXXXX，ads.txt 里要去掉 "ca-" 前缀。 */ -}}
+{{- with site.Params.ads -}}
+{{- with .adsense_client -}}
+{{- $pub := strings.TrimPrefix "ca-" . -}}
+google.com, {{ $pub }}, DIRECT, f08c47fec0942fa0
+{{ end -}}
+{{- end -}}

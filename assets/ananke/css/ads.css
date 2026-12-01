@@ -1,0 +1,28 @@
+/* 广告位样式（默认不渲染任何广告，见 docs/ads.md）
+   1. 固定占位高度由 layouts/partials/ads/slot.html 内联给出（防 CLS），这里只管外观。
+   2. 「广告」标签必须可见：AdSense 政策要求广告与正文/导航可区分，不允许伪装成内容。
+   3. 容器宽度对齐正文 measure（~48rem），不与 server-status 卡片、hero 抢层。 */
+.ad-slot {
+  max-width: 48rem;
+  margin: 2.5rem auto 0;
+  padding: 0 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.ad-slot__label {
+  font-size: 0.7rem;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a8f99;
+  text-align: center;
+}
+.ad-slot__frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.ad-slot__ins { width: 100%; }
+html[data-theme="dark"] .ad-slot__label { color: #7f8798; }

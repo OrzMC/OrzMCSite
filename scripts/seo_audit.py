@@ -104,6 +104,23 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001
         errors.append(f"robots.txt 不可访问：{exc}")
 
+    # 1.1) 站长验证（HTML 标记）：没填 params.toml 时给警告
+    # 只提示不报错——部分维护者选 DNS TXT 验证，此时页面本来就不该有 meta。
+    try:
+        _, _, home = fetch(f"{base}/?seo_audit={ts}")
+        if "google-site-verification" not in home:
+            warnings.append(
+                "未检测到 google-site-verification（GSC 未用 HTML 标记验证；"
+                "若要启用，填 params.toml 的 google_site_verification 后重新发布）"
+            )
+        if "msvalidate.01" not in home:
+            warnings.append(
+                "未检测到 msvalidate.01（Bing Webmaster 未用 HTML 标记验证；"
+                "若要启用，填 params.toml 的 bing_site_verification 后重新发布）"
+            )
+    except Exception as exc:  # noqa: BLE001
+        warnings.append(f"首页抓取失败，跳过站长验证检查：{exc}")
+
     # 2) 页面
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as ex:
         pages = list(ex.map(lambda u: audit_page(u, ts, args.max_desc), urls))

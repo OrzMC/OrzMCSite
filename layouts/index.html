@@ -27,4 +27,7 @@
 
     </div>
   {{ end }}
+
+  {{/* 广告位（首页文章列表下方）：仅在 [ads].enabled 时渲染，见 docs/ads.md */}}
+  {{ partials.Include "ads/slot.html" (dict "ctx" . "name" "list") }}
 {{ end }}

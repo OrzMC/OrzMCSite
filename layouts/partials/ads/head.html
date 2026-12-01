@@ -1,0 +1,9 @@
+{{- /* AdSense 加载器：仅在 ads/enabled 为真时输出（head-additions 调用）。
+       异步 + crossorigin，不阻塞首屏；预连接省一个 RTT。
+       自动广告（Auto ads）由 AdSense 后台开关控制，脚本存在即可生效，不要在前端再注入。 */ -}}
+{{- if partials.Include "ads/enabled.html" . -}}
+{{- $client := site.Params.ads.adsense_client -}}
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+<link rel="dns-prefetch" href="https://pagead2.googlesyndication.com">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $client }}" crossorigin="anonymous"></script>
+{{- end -}}
