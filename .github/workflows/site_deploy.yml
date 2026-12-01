@@ -57,6 +57,13 @@ jobs:
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
         ./deploy
 
+    # 部署窗口是 GSC / BWT 最容易抓到坏内容的时候（2026-12-01 GSC 判 sitemap「无法读取」，
+    # 就是抓取撞上了我们换 sitemap 模板的那次部署）。这里直接验线上产物，不健康就 red：
+    # sitemap 合法/条数/不含薄页、robots 声明、llms.txt、首页 meta、广告位开关一致性、标签页 noindex。
+    # GitHub Pages CDN max-age=600，新产物生效可能几十秒，脚本内部会重试到 --wait 秒。
+    - name: Post-deploy self-check
+      run: python3 scripts/post_deploy_check.py --wait 240
+
     - name: Submit URLs to IndexNow
       continue-on-error: true
       run: |
