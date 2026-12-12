@@ -137,6 +137,12 @@ img { border-radius: 1px; }
    - <60em（导航 flex-wrap 折行）：导航仍悬浮图顶；图改 cover + 左对齐（右侧可裁，素材主体靠左），
      hero 高 clamp 兜底，标题在导航下方剩余区底部居左（max-width 收窄），与导航物理分离。 */
 .site-hero--fit .site-hero-stage { position: relative; }
+/* 慢网防线（两层，缺一不可）：
+   ① `<img>` 上的 width/height 属性让浏览器在图加载完成**之前**就按 `aspect-ratio: attr(width)/attr(height)`
+      预留出盒子（配合下方 height:auto），hero 高度不再依赖图片何时到达 → 不塌高、不位移（CLS=0）；
+   ② 万一盒子仍然为 0（极老浏览器 / 属性丢失 / 图与属性不一致），overlay 用 overflow:hidden 兜底：
+      宁可把导航与标题裁掉，也绝不让它们压到下方正文上（曾实测「标题压住导航与正文」的重叠），落在下方 `.site-hero-overlay` 规则里。 */
+
 .site-hero--fit .site-hero-media,
 .site-hero--fit .site-hero-img {
   display: block;
@@ -181,6 +187,7 @@ img { border-radius: 1px; }
   z-index: 1;
   display: flex;
   flex-direction: column;
+  overflow: hidden; /* 见上方「慢网防线 ②」：永不让悬浮层溢出到正文 */
   pointer-events: none; /* 空区域不挡图；导航等可交互元素单独恢复 */
 }
 .site-hero--fit .site-hero-nav {

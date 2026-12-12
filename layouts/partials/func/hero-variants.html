@@ -2,12 +2,20 @@
       约定：frontmatter `featured_image: "/images/<file>"` 的文件放在 `assets/images/<file>`，
       Hugo 在编译期按源图原生宽度自动生成变体（webp q90 / png 兜底），无需手工预生成、无需登记源宽。
       页面无 featured_image 或资源缺失时 ok=false，调用方回退纯色 header。
-      返回 dict：ok(bool)、webp(srcset 串)、png(srcset 串)、fb(<img> 降级 png URL)、sizes(srcset 尺寸规则)。
+      返回 dict：ok(bool)、webp(srcset 串)、png(srcset 串)、fb(<img> 降级 png URL)、sizes(srcset 尺寸规则)、
+      w/h(源图原生宽高)。
+
+      **w/h 是必需的**：fit 模式下 .site-hero-stage 的高度完全来自 <img>（width:100%; height:auto），
+      <img> 不带 width/height 属性时浏览器在图加载完成前不知道宽高比 → 该图高度为 0 → hero 塌高，
+      absolute 的 .site-hero-overlay（导航 + 标题）会直接压到下方正文上（慢网/弱设备实测重叠）。
+      带上 width/height 后浏览器用 `aspect-ratio: attr(width)/attr(height)` 提前预留盒子，图到即填充。
       site-header.html 渲染 <picture>、head-additions.html 首页 preload 均引用本 partial，保证两处档位一致。 */ -}}
 {{- $ok := false -}}
 {{- $webp := "" -}}
 {{- $png := "" -}}
 {{- $fb := "" -}}
+{{- $w := 0 -}}
+{{- $h := 0 -}}
 {{- /* 显示模式：默认 fit（图按自身比例全宽，不裁剪，sizes=100vw）；frontmatter 可设
       hero_display: "cover" 回退旧的全出血 cover（sizes 需分段抬档，见下）。 */ -}}
 {{- $mode := .Param "hero_display" | compare.Default "fit" -}}
@@ -22,6 +30,8 @@
     {{- with $img := resources.Get (strings.TrimPrefix "/" .) -}}
       {{- if eq $img.MediaType.SubType "png" "jpg" "jpeg" "webp" "gif" -}}
         {{- $native := $img.Width -}}
+        {{- $w = $img.Width -}}
+        {{- $h = $img.Height -}}
         {{- /* 标准档位链上限 = min(标准档, 源宽)；源宽不是标准档时把原生宽补为最高 webp 档，
               不做超采样的 2560/3840 假档。 */ -}}
         {{- $webpTiers := collections.Slice -}}
@@ -53,4 +63,4 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
-{{- return (dict "ok" $ok "mode" $mode "webp" $webp "png" $png "fb" $fb "sizes" $sizes) -}}
+{{- return (dict "ok" $ok "mode" $mode "webp" $webp "png" $png "fb" $fb "sizes" $sizes "w" $w "h" $h) -}}
