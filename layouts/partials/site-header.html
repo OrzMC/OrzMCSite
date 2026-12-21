@@ -76,8 +76,16 @@
   {{- /* fit 模式：全宽等比图（不裁不拉伸，主体可见）。标题叠字默认关闭（hero_title=false），
       此时悬浮层只含导航（顶部渐变遮罩保证可读）；开启后标题在“导航下方剩余区”内定位/居中
       （flex 列布局，居中计算天然扣除导航高度，无需猜导航像素高）。 */ -}}
-  <header class="site-hero-header site-hero--fit{{ if not $showText }} site-hero--no-text{{ end }}">
-    <div class="relative site-hero-stage">
+  <header class="site-hero-header site-hero--fit{{ if or (and .IsSection (compare.Eq .Section "posts")) (and (compare.Eq .Kind "term") (compare.Eq .Section "categories")) }} archive-hero{{ end }}{{ if and .IsPage (eq .Section "posts") }} post-hero{{ end }}{{ if not $showText }} site-hero--no-text{{ end }}">
+    <div class="relative site-hero-stage{{ if collections.In (collections.Slice "/client" "/user" "/plugin" "/sponsor") .Path }} page-panorama{{ end }}">
+      {{ if and .IsPage (compare.Eq .Section "posts") (not $showText) }}
+        {{/* 背景与主图共用同一响应式资源，浏览器可复用下载。 */}}
+        <picture class="post-hero-backdrop" aria-hidden="true">
+          <source type="image/webp" srcset="{{ $hero.webp }}" sizes="{{ $hero.sizes }}">
+          <source type="image/png" srcset="{{ $hero.png }}" sizes="{{ $hero.sizes }}">
+          <img src="{{ $hero.fb }}" alt="">
+        </picture>
+      {{ end }}
       <picture class="site-hero-media">
         <source type="image/webp" srcset="{{ $hero.webp }}" sizes="{{ $hero.sizes }}">
         <source type="image/png" srcset="{{ $hero.png }}" sizes="{{ $hero.sizes }}">
@@ -91,7 +99,7 @@
           <div class="site-hero-main">
             <div class="site-hero-title">
               <h1 class="f2 f-subheadline-l fw2 white-90 mb0 lh-title">
-                {{ with .Params.hero_mark }}{{ partial "func/emoji" . }} {{ end }}{{ partial "func/emoji" (.Title | compare.Default .Site.Title) }}
+                {{ with .Params.hero_mark }}{{ if and $.IsHome (compare.Eq . "❤️‍🔥") }}<span class="hero-burning-heart">{{ partial "func/emoji" . }}</span>{{ else }}{{ partial "func/emoji" . }}{{ end }} {{ end }}{{ partial "func/emoji" (.Title | compare.Default .Site.Title) }}
               </h1>
               {{ with (compare.Default .Params.description (.Param "hero_description")) }}
                 <h2 class="fw1 f5 f3-l white-80 mt3">
@@ -102,6 +110,9 @@
           </div>
         {{ end }}
       </div>
+      {{ if and .IsHome hugo.Data.gallery }}
+        {{ partials.Include "gallery.html" . }}
+      {{ end }}
     </div>
   </header>
 {{- end -}}

@@ -1,12 +1,15 @@
 {{ $show_date := partials.Include "func/ShowDate.html" . }}
-<div class="w-100 mb4 nested-copy-line-height relative bg-white flex flex-column">
+<div class="summary-card overflow-hidden w-100 mb4 nested-copy-line-height relative bg-white flex flex-column">
+  {{ partials.Include "post-cover.html" . }}
   <div class="mb3 pa4 gray overflow-hidden bg-white flex flex-column">
-    {{with .CurrentSection.Title }}<span class="f6 db">{{ . }}</span>{{end}}
+    <div class="post-meta flex items-center justify-between">
+      {{ range .GetTerms "categories" }}<a class="f6 link" href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
     {{ if $show_date }}
       <time class="f6 db" {{ fmt.Printf `datetime="%s"` (.Date.Format "2006-01-02T15:04:05Z07:00") | safe.HTMLAttr }}>
         {{- .Date | time.Format (compare.Default "2006-01-02" .Site.Params.date_format) -}}
       </time>
     {{ end }}
+    </div>
     <h2 class="f3 near-black">
       <a href="{{ .RelPermalink }}" class="link black dim">
         {{ partial "func/emoji" .Title }}

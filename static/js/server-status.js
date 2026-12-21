@@ -43,7 +43,7 @@
   var BROWSER_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/></svg>';
   /* 「在浏览器中玩」按钮的副标题：点它会用官方深链直接进服，同时复制地址备用。
      （官方站支持 /play?joinServer=<wss>&version=<ver>，无需自托管客户端。） */
-  var PLAY_SUB_TEXT = '点击直接进服 · 同时复制地址备用';
+  var PLAY_SUB_TEXT = '进服并复制 Web 客户端连接地址';
 
   /* 玩家头像：mc-heads.net 按 UUID 返回方形头像（公开服务；玩家 UUID 本身公开，非敏感信息）。
      条目渲染时才按需加载，不进入配置 JSON。 */
@@ -74,8 +74,7 @@
     ta.select();
     ta.setSelectionRange(0, text.length);
     try {
-      document.execCommand('copy');
-      done();
+      if (document.execCommand('copy')) done();
     } catch (e) {}
     document.body.removeChild(ta);
   }
@@ -288,7 +287,7 @@
     eye.type = 'button';
     eye.className = 'server-status__addr-eye';
     eye.title = revealed ? '隐藏服务器地址' : '显示服务器地址';
-    eye.setAttribute('aria-label', eye.title);
+    eye.setAttribute('aria-label', (revealed ? '隐藏' : '显示') + label);
     eye.setAttribute('aria-pressed', revealed ? 'true' : 'false');
     eye.innerHTML = revealed ? EYE_OFF_ICON : EYE_ICON;
     eye.addEventListener('click', function () {
@@ -296,7 +295,7 @@
       text.textContent = revealed ? addressText : MASK;
       eye.innerHTML = revealed ? EYE_OFF_ICON : EYE_ICON;
       eye.title = revealed ? '隐藏服务器地址' : '显示服务器地址';
-      eye.setAttribute('aria-label', eye.title);
+      eye.setAttribute('aria-label', (revealed ? '隐藏' : '显示') + label);
       eye.setAttribute('aria-pressed', revealed ? 'true' : 'false');
       if (onToggle) onToggle(revealed);   // 写回 addrReveals，刷新后恢复明/密文
     });
@@ -306,7 +305,7 @@
     copy.type = 'button';
     copy.className = 'server-status__addr-copy';
     copy.title = '复制服务器地址';
-    copy.setAttribute('aria-label', copy.title);
+    copy.setAttribute('aria-label', '复制' + label);
     copy.innerHTML = COPY_ICON + '<span class="server-status__copy-text">复制</span>';
     copy.addEventListener('click', function () { copyText(addressText, copy); });
     body.appendChild(copy);
@@ -416,7 +415,7 @@
       /* window.open 被拦截时（返回 null）不 preventDefault，退回 <a target="_blank"> 默认行为 */
 
       function flash() {
-        sub.textContent = '已复制地址备用';
+        sub.textContent = '已复制 Web 客户端连接地址';
         setTimeout(function () { sub.textContent = PLAY_SUB_TEXT; }, 3000);
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -516,7 +515,7 @@
     var badge = document.createElement('button');
     badge.type = 'button';
     badge.className = 'server-status__badge';
-    badge.setAttribute('aria-label', '刷新状态');
+    badge.setAttribute('aria-label', badgeText(res.status) + '，刷新状态');
     badge.title = '点击刷新';
     var dot = document.createElement('span');
     dot.className = 'server-status__dot';

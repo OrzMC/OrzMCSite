@@ -47,6 +47,7 @@
 
     {{ partials.Include "site-style.html" . }}
     {{ partials.Include "site-scripts.html" . }}
+    <script defer src="{{ "js/brand-motion.js" | relURL }}"></script>
 
     {{ block "favicon" . }}
       {{ partials.IncludeCached "site-favicon.html" . }}

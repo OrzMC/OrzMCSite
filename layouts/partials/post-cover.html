@@ -1,0 +1,11 @@
+{{- $cover := partials.Include "func/hero-variants.html" . -}}
+{{- if $cover.ok -}}
+  <a class="db" href="{{ .RelPermalink }}" aria-label="{{ .Title }}">
+    <picture class="db">
+      <source type="image/webp" srcset="{{ $cover.webp }}" sizes="auto, (min-width: 48em) 30rem, 100vw">
+      <img class="post-cover db w-100" src="{{ $cover.fb }}" srcset="{{ $cover.png }}"
+           sizes="auto, (min-width: 48em) 30rem, 100vw" width="{{ $cover.w }}" height="{{ $cover.h }}"
+           alt="" loading="lazy" decoding="async">
+    </picture>
+  </a>
+{{- end -}}

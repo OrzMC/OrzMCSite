@@ -1,0 +1,35 @@
+  {{ $summary_template := "summary" }}
+  {{ if $.Param "ananke.pages.show_list_images" }}
+    {{ $summary_template = "summary-with-image" }}
+  {{ end }}
+
+  {{ $category := compare.Eq .Kind "term" }}
+  {{ $all := site.GetPage "/posts" }}
+  <article class="post-archive center">
+    <nav class="archive-topics" aria-label="按主题浏览文章">
+      {{ if $category }}
+        <a class="archive-back" href="{{ $all.RelPermalink }}">← 全部文章</a>
+      {{ else }}
+        <span>共 {{ .Paginator.TotalNumberOfElements }} 篇文章</span>
+      {{ end }}
+      {{ range collections.Slice "客户端" "服务端" "其他" }}
+        {{ with site.GetPage (fmt.Printf "/categories/%s" .) }}
+          <a href="{{ .RelPermalink }}"{{ if compare.Eq .RelPermalink $.RelPermalink }} aria-current="page"{{ end }}>{{ .Title }} <small>{{ len .RegularPages }}</small></a>
+        {{ end }}
+      {{ end }}
+    </nav>
+    {{ with .Content }}<div class="nested-links">{{ partials.Include "func/emoji" . }}</div>{{ end }}
+    <section class="posts-grid" aria-label="文章列表">
+      {{ range .Paginator.Pages }}
+        <div class="relative">
+          {{ .Render $summary_template }}
+        </div>
+      {{ end }}
+    </section>
+    {{/* 广告位（归档页列表下方）：仅在 [ads].enabled 时渲染，见 docs/ads.md */}}
+    {{ if not $category }}{{ partials.Include "ads/slot.html" (dict "ctx" . "name" "list") }}{{ end }}
+    {{ partials.Include "pagination.html" . }}
+    {{ if $category }}
+      <div class="tc mt4"><a class="archive-back" href="{{ $all.RelPermalink }}">返回全部文章</a></div>
+    {{ end }}
+  </article>

@@ -1,0 +1,49 @@
+<div class="hero-gallery" id="gallery" hidden>
+  <div class="gallery-tools">
+    <button type="button" class="gallery-open" aria-haspopup="dialog">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-4 3 2 4-5 5 6"/>
+      </svg>
+      <span>建筑与画廊</span>
+    </button>
+  </div>
+  <dialog class="gallery-view" aria-labelledby="gallery-caption">
+    <div class="gallery-heading">
+      <button type="button" class="gallery-back" hidden>‹ 全部作品</button>
+      <strong id="gallery-caption" aria-live="polite"></strong>
+      <button type="button" class="gallery-close" aria-label="关闭画廊" autofocus>×</button>
+    </div>
+    <div class="gallery-albums"></div>
+    <div class="gallery-reader" hidden>
+      <div class="gallery-image-stage">
+        <img class="gallery-full" draggable="false" alt="">
+      <button type="button" data-step="-1" aria-label="上一幅">‹</button>
+      <button type="button" data-step="1" aria-label="下一幅">›</button>
+      </div>
+      <p class="gallery-photo-label" aria-live="polite"></p>
+      <p class="gallery-detail"></p>
+    <div class="gallery-strip" role="group" aria-label="选择作品">
+    {{ range $album := hugo.Data.gallery }}
+      {{ $images := $album.images | compare.Default (collections.Slice $album) }}
+      <template data-album="{{ $album.title }}">
+      {{ range $images }}
+      {{ $src := resources.Get (fmt.Printf "images/%s" .image) }}
+      {{ $photo := $src }}
+      {{ with .crop }}
+        {{ $corner := $src.Crop (fmt.Printf "%dx%d TopLeft" (math.Add .x .w) (math.Add .y .h)) }}
+        {{ $photo = $corner.Crop (fmt.Printf "%dx%d BottomRight" .w .h) }}
+      {{ end }}
+      {{ $large := $photo.Process "webp q90" }}
+      {{ $thumb := $photo.Fit "480x320 webp q90" }}
+      <button type="button" data-src="{{ $large.RelPermalink }}" data-title="{{ .title }}"
+              data-detail="{{ fmt.Printf "%s %s" (compare.Default "" $album.detail) (compare.Default "" .detail) }}" data-author="{{ $album.author | compare.Default "" }}">
+        <img loading="lazy" src="{{ $thumb.RelPermalink }}" alt="{{ .title }}">
+      </button>
+      {{ end }}
+      </template>
+    {{ end }}
+    </div>
+    </div>
+  </dialog>
+</div>
+<script defer src="{{ "js/gallery.js" | relURL }}"></script>

@@ -1,17 +1,8 @@
 ---
-title: "文章"
+title: "全部文章"
 linktitle: "文章"
-description: "Minecraft 使用与服务器相关文档"
+description: "浏览 OrzMC 的 Minecraft 教程与实践记录，了解如何选择启动器、用浏览器进服、搭建和维护服务器、开发 Paper 插件，以及迁移世界存档。"
+featured_image: "/images/minecraft_posts.png"
+hero_description: "从第一次进服，到搭建自己的 Minecraft 服务器"
 toc: false
 ---
-
-欢迎浏览本站文章与指南。文章按主题分为三类，按需阅读：
-
-## 📱 客户端（1.client）
-Minecraft 客户端相关：启动器、Web 客户端等。
-
-## 🖥️ 服务端（2.server）
-服务器运维必备：服主入门、运维实操、插件选型与使用、插件开发、基岩版服务端。
-
-## 📚 其他（3.other）
-世界管理、资源链接、版本迁移记录等。

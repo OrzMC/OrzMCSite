@@ -1,40 +1,22 @@
-{{- $pag := $.Paginator }}
-{{- if gt $pag.TotalPages 1 }}
-<nav class="tc mt5" aria-label="Page navigation">
-  <ul class="list flex items-center justify-center">
-    {{- with $pag.First }}
-    <li class="mr2">
-      <a href="{{ .URL }}" class="link dim ba br2 b--black-10 pa2 f6{{ if not $.Paginator.HasPrev }} o-30{{ end }}" aria-label="First">
-        ««
-      </a>
-    </li>
-    {{- end }}
-    <li class="mr2">
-      <a href="{{ if $pag.HasPrev }}{{ $pag.Prev.URL }}{{ else }}#{{ end }}" class="link dim ba br2 b--black-10 pa2 f6{{ if not $pag.HasPrev }} o-30{{ end }}" aria-label="Previous">
-        «
-      </a>
-    </li>
-    {{- range $pag.Pagers }}
-    <li class="mr2">
-      {{- if eq . $pag }}
-      <span class="ba br2 b--black-30 bg-light-gray pa2 f6 fw6" aria-current="page">{{ .PageNumber }}</span>
-      {{- else }}
-      <a href="{{ .URL }}" class="link dim ba br2 b--black-10 pa2 f6 hover-bg-light-gray">{{ .PageNumber }}</a>
-      {{- end }}
-    </li>
-    {{- end }}
-    <li class="mr2">
-      <a href="{{ if $pag.HasNext }}{{ $pag.Next.URL }}{{ else }}#{{ end }}" class="link dim ba br2 b--black-10 pa2 f6{{ if not $pag.HasNext }} o-30{{ end }}" aria-label="Next">
-        »
-      </a>
-    </li>
-    {{- with $pag.Last }}
-    <li>
-      <a href="{{ .URL }}" class="link dim ba br2 b--black-10 pa2 f6{{ if not $.Paginator.HasNext }} o-30{{ end }}" aria-label="Last">
-        »»
-      </a>
-    </li>
-    {{- end }}
-  </ul>
+{{- $pag := .Paginator -}}
+{{- if compare.Gt $pag.TotalPages 1 }}
+<nav class="article-pager" aria-label="文章分页">
+  {{ with $pag.Prev }}
+    <a href="{{ .URL }}" rel="prev">上一页</a>
+  {{ else }}
+    <span aria-disabled="true">上一页</span>
+  {{ end }}
+  {{ range $pag.Pagers }}
+    {{ if compare.Eq .PageNumber $pag.PageNumber }}
+      <span aria-current="page" aria-label="第 {{ .PageNumber }} 页">{{ .PageNumber }}</span>
+    {{ else }}
+      <a href="{{ .URL }}" aria-label="第 {{ .PageNumber }} 页">{{ .PageNumber }}</a>
+    {{ end }}
+  {{ end }}
+  {{ with $pag.Next }}
+    <a href="{{ .URL }}" rel="next">下一页</a>
+  {{ else }}
+    <span aria-disabled="true">下一页</span>
+  {{ end }}
 </nav>
 {{- end }}
