@@ -24,6 +24,14 @@
   {{- /* cover 的 sizes 抬档原因：手机 hero 是竖容器，object-fit:cover 按高填满导致图横向放大 ~2.7x */ -}}
   {{- $sizes = "(min-width:60em) 100vw, (min-width:48em) 120vw, 180vw" -}}
 {{- end -}}
+{{- if and .IsPage (compare.Eq .Section "posts") (not (.Param "hero_title")) (eq $mode "fit") -}}
+  {{- /* 文章图片等比放在限高横幅内，预加载与两层 picture 共用此选档规则。 */ -}}
+  {{- $sizes = "(max-width: 30em) 100vw, (max-width: 60em) min(100vw, clamp(28.45rem, 69.34vh, 40.89rem)), min(100vw, clamp(23.12rem, min(59.26vw, 74.67vh), 56.89rem))" -}}
+{{- end -}}
+{{- $tiers := collections.Slice 640 1280 1920 2560 3840 -}}
+{{- if .IsHome -}}
+  {{- $tiers = collections.Slice 640 960 1280 1920 2560 3200 3840 -}}
+{{- end -}}
 {{- with .Params.featured_image -}}
   {{- if strings.HasPrefix . "/images/" -}}
     {{- /* 注意：本 Hugo 版本 strings.TrimPrefix/TrimSuffix 参数序为 (prefix/suffix, s) */ -}}
@@ -35,7 +43,7 @@
         {{- /* 标准档位链上限 = min(标准档, 源宽)；源宽不是标准档时把原生宽补为最高 webp 档，
               不做超采样的 2560/3840 假档。 */ -}}
         {{- $webpTiers := collections.Slice -}}
-        {{- range $w := collections.Slice 640 1280 1920 2560 3840 -}}
+        {{- range $w := $tiers -}}
           {{- if le $w $native -}}{{- $webpTiers = $webpTiers | collections.Append $w -}}{{- end -}}
         {{- end -}}
         {{- if and (gt $native 1280) (not (collections.In $webpTiers $native)) -}}

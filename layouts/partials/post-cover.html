@@ -1,11 +1,25 @@
-{{- $cover := partials.Include "func/hero-variants.html" . -}}
-{{- if $cover.ok -}}
-  <a class="db" href="{{ .RelPermalink }}" aria-label="{{ .Title }}">
-    <picture class="db">
-      <source type="image/webp" srcset="{{ $cover.webp }}" sizes="auto, (min-width: 48em) 30rem, 100vw">
-      <img class="post-cover db w-100" src="{{ $cover.fb }}" srcset="{{ $cover.png }}"
-           sizes="auto, (min-width: 48em) 30rem, 100vw" width="{{ $cover.w }}" height="{{ $cover.h }}"
-           alt="" loading="lazy" decoding="async">
-    </picture>
-  </a>
+{{- with .Params.featured_image -}}
+  {{- with resources.Get (strings.TrimPrefix "/" .) -}}
+    {{- $image := . -}}
+    {{- if eq $image.MediaType.SubType "png" "jpg" "jpeg" "webp" "gif" -}}
+      {{- $srcset := collections.Slice -}}
+      {{- range collections.Slice 320 480 640 960 -}}
+        {{- if le . $image.Width -}}
+          {{- $variant := $image.Resize (fmt.Printf "%dx webp q84" .) -}}
+          {{- $srcset = $srcset | collections.Append (fmt.Printf "%s %dw" $variant.RelPermalink .) -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $width := math.Min 480 $image.Width -}}
+      {{- $fallback := $image.Resize (fmt.Printf "%dx jpg q85" (int $width)) -}}
+      <a class="db" href="{{ $.RelPermalink }}" aria-label="{{ $.Title }}">
+        <picture class="db">
+          {{- with $srcset }}
+            <source type="image/webp" srcset="{{ delimit . ", " }}" sizes="auto, (min-width: 48em) 30rem, 100vw">
+          {{- end }}
+          <img class="post-cover db w-100" src="{{ $fallback.RelPermalink }}" width="{{ $fallback.Width }}" height="{{ $fallback.Height }}"
+               alt="" loading="lazy" decoding="async">
+        </picture>
+      </a>
+    {{- end -}}
+  {{- end -}}
 {{- end -}}
